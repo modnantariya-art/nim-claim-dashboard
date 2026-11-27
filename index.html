@@ -83,6 +83,34 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 th{font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid var(--line2);color:var(--ink2)}
 td.nw{white-space:nowrap}
+td .subrt{font-size:11px;color:var(--muted);font-weight:400;margin-top:1px;white-space:nowrap}td .subrt b{font-weight:600;color:var(--ink2)}
+.accnote{font-size:11px;font-weight:500;color:var(--muted);background:#f1f0ec;border-radius:8px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.dpills span.acc{background:transparent;border:1px dashed #d6d5d0}
+td.acc,th.acc{color:var(--muted)}
+.tsep{border-left:2px solid #c9c8c2}
+.kpis.k4{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.75fr)}
+@media (max-width:1000px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.kpis.k4{grid-template-columns:1fr}}
+.kpi.acccard{background:#f7f7f4;border-style:dashed}.kpi.acccard .v{font-size:24px}
+.insight{background:var(--blue-l);border:1px solid #c9d9ee;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.75;color:var(--ink2)}
+.insight b{color:var(--ink)}.insight .cov{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+body.pg-white,body.pg-white #app{background:#fff}
+body.pg-white .card{background:#fff;border-color:#e4e3df}
+body.pg-white .kpi.acccard{background:#f7f7f4}
+body.pg-white header.top{border-bottom-color:#e4e3df}
+td.tcell .l1{font-weight:600}td.tcell .l2{font-size:12px;color:var(--muted)}td.tcell .l3{font-size:12px;font-weight:600;color:var(--ink2)}td.tcell.acc .l1,td.tcell.acc .l3{color:var(--muted)}
+.onlyC{display:none}
+@media (max-width:899px){.onlyA{display:none}.onlyC{display:block}span.onlyC{display:inline}}
+@media (max-width:560px){.card:has(table.tblC){padding:16px 10px}table.tblC th,table.tblC td{padding:8px 3px;font-size:11.5px}table.tblC th span{display:none!important}table.tblC td.rt span{font-size:9px}}
+table.tblA th.gh{text-align:center;border-bottom:1px solid #c9c8c2}
+table.tblA .gsep{border-left:1px solid #e4e3df}
+table.tblA .revcol{color:var(--ink2);white-space:nowrap}
+table.tblA td.rt,table.tblC td.rt{font-weight:600;white-space:nowrap}
+table.tblA th,table.tblA td{padding-left:8px;padding-right:8px}
+.totcol{background:#f3f7fc}
+td.acc,th.acc{color:var(--muted)}
+.infoi{font-size:14px;font-weight:400;color:var(--faint);cursor:help;margin-left:4px}
+tr.trtot td{font-weight:600;border-top:2px solid #c9c8c2}
 tr.me td{background:var(--blue-l);font-weight:600}
 .tbox{overflow-x:auto}
 .linkish{background:none;border:0;padding:0;color:var(--blue-d);cursor:pointer;text-align:left;font-size:13px}
@@ -149,6 +177,11 @@ select:disabled{opacity:.5}
 
 td.clickcell{cursor:pointer;vertical-align:top}td.clickcell:hover{background:var(--blue-l)}
 
+.kpis.k3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.dpills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dpills span{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px;border-radius:10px;background:#f1f0ec;color:var(--ink2)}
+.dpills i{width:8px;height:8px;border-radius:50%;display:inline-block}
+g.ybar:hover rect:first-child{fill:rgba(45,101,173,.06)}
 </style>
 </head>
 <body>
@@ -452,11 +485,11 @@ function lineChart(series, opt) {
     var segs = [], cur = [];
     s.data.forEach(function (v, i) { if (v == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(x(i) + ',' + y(v)); });
     if (cur.length) segs.push(cur);
-    segs.forEach(function (sg) { h += '<polyline points="' + sg.join(' ') + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round"/>'; });
+    segs.forEach(function (sg) { h += '<polyline points="' + sg.join(' ') + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.dash ? 1.6 : 2.4) + '" stroke-linejoin="round"' + (s.dash ? ' stroke-dasharray="5 4" opacity=".6"' : '') + '/>'; });
     var last = -1;
     s.data.forEach(function (v, i) {
       if (v == null) return; last = i;
-      h += '<circle ' + (opt.pointAttr ? opt.pointAttr(i) + ' ' : '') + 'cx="' + x(i) + '" cy="' + y(v) + '" r="' + (opt.pointAttr ? 6 : 4) + '" fill="' + s.color + '" stroke="#fcfcfb" stroke-width="2"><title>' + esc(MONTHS[i] + ' ' + s.name + ' · ' + (opt.tipFmt || yf)(v)) + '</title></circle>';
+      h += '<circle ' + (opt.pointAttr ? opt.pointAttr(i) + ' ' : '') + 'cx="' + x(i) + '" cy="' + y(v) + '" r="' + (s.dash ? 3.5 : opt.pointAttr ? 6 : 4) + '" fill="' + (s.dash ? '#fcfcfb' : s.color) + '" stroke="' + (s.dash ? s.color : '#fcfcfb') + '" stroke-width="' + (s.dash ? 1.5 : 2) + '"' + (s.dash ? ' opacity=".75"' : '') + '><title>' + esc(MONTHS[i] + ' ' + s.name + ' · ' + (opt.tipFmt || yf)(v)) + '</title></circle>';
     });
     var ly = y(s.data[last >= 0 ? last : 0]) + 4;
     usedY.forEach(function (u) { if (Math.abs(u - ly) < 13) ly = u + (ly >= u ? 13 : -13); });
@@ -875,111 +908,263 @@ function deltaTag(cur, prev, upIsBad, isPct) {
 function renderOverview() {
   var st = S.overview;
   if (!st.year) st.year = S.years[S.years.length - 1];
-  var y = +st.year, maxY = +S.maxDate.slice(0, 4), maxM = +S.maxDate.slice(5, 7);
-  var months = [];
-  if (st.month !== 'all') months = [+st.month];
-  else for (var i = 1; i <= 12; i++) if (y !== maxY || i <= maxM) months.push(i);
-  var inM = function (yy) { return function (r) { return r.y === yy && months.indexOf(r.m) >= 0; }; };
+  var all = st.year === 'all';
+  var y = all ? 0 : +st.year, maxY = +S.maxDate.slice(0, 4), maxM = +S.maxDate.slice(5, 7);
   var bill = st.bill || 'all';
+  var view = st.view || 'total';
+  if (view === 'bill' && bill !== 'all') view = 'total';
+  var DCOL = { 'เสียหาย': C.blue, 'สูญหาย': C.orange, 'อุบัติเหตุ': C.aqua };
+  var BCOL = { 'Normal': C.orange, 'Cold Chain': C.blue };
   var byBill = function (r) { return bill === 'all' || r.billType === bill; };
-  var curAll = S.rows.filter(inM(y)), prevAll = S.rows.filter(inM(y - 1));
+  // ยอดรวมในหน้าภาพรวม = เสียหาย + สูญหาย (ไม่รวมอุบัติเหตุ)
+  var notAcc = function (r) { return r.dmgGroup !== 'อุบัติเหตุ'; };
+  var DMG2 = DMG_GROUPS.filter(function (g) { return g !== 'อุบัติเหตุ'; });
+  // เดือนที่อยู่ในช่วงของปีนั้น (ไม่นับเดือนที่ยังมาไม่ถึง)
+  function monthsOf(yy) {
+    if (!all && st.month !== 'all') return [+st.month];
+    var a = []; for (var i = 1; i <= 12; i++) if (yy !== maxY || i <= maxM) a.push(i); return a;
+  }
+  var scopeYears = all ? S.years.slice() : [y];
+  function inScope(yy) { return function (r) { return r.y === yy && monthsOf(yy).indexOf(r.m) >= 0; }; }
+  var curAll = all ? S.rows.filter(function (r) { return S.years.indexOf(r.y) >= 0; }) : S.rows.filter(inScope(y));
+  var prevAll = all ? [] : S.rows.filter(inScope(y - 1));
   var cur = curAll.filter(byBill), prev = prevAll.filter(byBill);
   S.ctx = cur; S.ctxAll = curAll;
-  var hasPrev = S.years.indexOf(y - 1) >= 0 && prev.length > 0;
-  function rate(yy, rows, b) {
-    var c = 0, r = 0;
-    months.forEach(function (m) { var rv = revOf(yy, m - 1, b || bill); if (rv) { r += rv; rows.forEach(function (x) { if (x.m === m) c += x.conf; }); } });
-    return r ? { c: c, r: r, rate: c / r * 100 } : null;
+  var hasPrev = !all && S.years.indexOf(y - 1) >= 0 && prev.length > 0;
+
+  // สถิติ: จำนวนเคส มูลค่า และอัตราเคลม (นับเฉพาะเดือนที่มีรายได้)
+  function stat(rows, years, b, msFn) {
+    msFn = msFn || monthsOf;
+    var byM = {}, n = rows.length, c = 0, rc = 0, rev = 0;
+    rows.forEach(function (r) { c += r.conf; var k = r.y * 100 + r.m; byM[k] = (byM[k] || 0) + r.conf; });
+    years.forEach(function (yy) {
+      msFn(yy).forEach(function (m) { var rv = revOf(yy, m - 1, b || bill); if (rv) { rev += rv; rc += byM[yy * 100 + m] || 0; } });
+    });
+    return { n: n, c: c, rev: rev, rate: rev ? rc / rev * 100 : null };
   }
-  var rc = rate(y, cur), rp = hasPrev ? rate(y - 1, prev) : null;
-  var conf = sum(cur, 'conf'), ch = sum(cur, 'charged');
-  var pendC = cur.filter(DRILL.pendClaim.f).length, pendB = cur.filter(DRILL.pendClear.f).length;
-  var mLabel = st.month !== 'all' ? MONTHS[+st.month - 1] + ' ' + y : (months.length === 12 ? 'ทั้งปี ' + y : MONTHS[0] + '–' + MONTHS[months[months.length - 1] - 1] + ' ' + y);
+  var sc = stat(cur.filter(notAcc), scopeYears), sp = hasPrev ? stat(prev.filter(notAcc), [y - 1]) : null;
+  var revYears = scopeYears.filter(function (yy) { return monthsOf(yy).some(function (m) { return revOf(yy, m - 1, bill); }); });
+  var mLabel = all ? 'ทุกปี (' + S.years[0] + '–' + S.years[S.years.length - 1] + ')'
+    : st.month !== 'all' ? MONTHS[+st.month - 1] + ' ' + y
+    : (monthsOf(y).length === 12 ? 'ทั้งปี ' + y : MONTHS[0] + '–' + MONTHS[monthsOf(y).slice(-1)[0] - 1] + ' ' + y);
+  function grp(rows, g) { return rows.filter(function (r) { return r.dmgGroup === g; }); }
+  function pills(fn) {
+    return '<div class="dpills">' + DMG2.map(function (g) { return '<span><i style="background:' + DCOL[g] + '"></i>' + g + ' ' + fn(grp(cur, g)) + '</span>'; }).join('') + '</div>';
+  }
 
-  var h = '<section class="filters" aria-label="ตัวกรอง"><div class="fg"><span class="fl">ปี</span>' + chips('overview.year', S.years.map(function (yy) { return [yy, String(yy)]; }), st.year) + '</div>' +
+  // ===== ตัวกรอง =====
+  var h = '<section class="filters" aria-label="ตัวกรอง"><label class="fg"><span class="fl">ปี</span><select data-set="overview.year"><option value="all"' + (all ? ' selected' : '') + '>ทุกปี</option>' +
+    S.years.slice().reverse().map(function (yy) { return '<option value="' + yy + '"' + (String(yy) === String(st.year) ? ' selected' : '') + '>' + yy + '</option>'; }).join('') + '</select></label>' +
     monthSelect('overview.month', st) +
-    '<div class="fg"><span class="fl">ประเภทบิล</span>' + chips('overview.bill', [['all', 'ทั้งหมด'], ['Normal', 'AB (Normal)'], ['Cold Chain', 'CC (Cold Chain)']], bill) + '</div>' + '<span class="mut" style="font-size:13px">ช่วงที่แสดง: <b style="color:#0b0b0b">' + mLabel + (bill !== 'all' ? ' · ' + BILL_LABEL[bill] : '') + '</b>' + (hasPrev ? ' เทียบช่วงเดียวกันปี ' + (y - 1) : '') + '</span></section>';
+    '<div class="fg"><span class="fl">ประเภทบิล</span>' + chips('overview.bill', [['all', 'ทั้งหมด'], ['Normal', 'AB (Normal)'], ['Cold Chain', 'CC (Cold Chain)']], bill) + '</div></section>';
 
-  h += '<section class="kpis">' +
-    kpi('เคสแจ้งเคลม', fmt(cur.length), deltaTag(cur.length, hasPrev ? prev.length : null, true), '', 'data-nav="claim"') +
-    kpi('ยืนยันมูลค่าเคลม', mil(conf) + ' <small>ล้านบาท</small>', deltaTag(conf, hasPrev ? sum(prev, 'conf') : null, true), 'b', 'data-nav="claim"') +
-    kpi('อัตราเคลมต่อรายได้', rc ? rc.rate.toFixed(2) + '%' : '—', rc ? deltaTag(rc.rate, rp ? rp.rate : null, true, true) : 'ยังไม่มีรายได้ของช่วงนี้', '', 'data-scroll="ovRate"') +
-    kpi('เรียกเก็บได้', mil(ch) + ' <small>ล้านบาท</small>', pct(ch, conf) + ' ของมูลค่าเคลม', 'o', 'data-nav="assess"') +
-    kpi('เคสค้าง', fmt(cur.filter(DRILL.pendAny.f).length), 'ฝั่งเคลม (A00/A03) ' + fmt(pendC) + ' · ฝั่งเคลียร์ (B00–B03) ' + fmt(pendB), 'r', 'data-drill="pendAny"') + '</section>';
+  h += '%%INSIGHT%%';
+  // ===== การ์ด 3 ใบ + อุบัติเหตุ =====
+  var subAll = '<span class="mut">' + mLabel + '</span>';
+  var acc = cur.filter(function (r) { return !notAcc(r); }), accP = prev.filter(function (r) { return !notAcc(r); });
+  h += '<section class="kpis k4">' +
+    kpi('เคสแจ้งเคลม <span class="accnote">ไม่รวมอุบัติเหตุ</span>', fmt(sc.n), (all ? subAll : deltaTag(sc.n, sp ? sp.n : null, true)) + pills(function (rs) { return fmt(rs.length); }), '', 'data-nav="claim"') +
+    kpi('ยืนยันมูลค่าเคลม <span class="accnote">ไม่รวมอุบัติเหตุ</span>', mil(sc.c) + ' <small>ล้านบาท</small>', (all ? subAll : deltaTag(sc.c, sp ? sp.c : null, true)) + pills(function (rs) { return mil(sum(rs, 'conf')) + ' ล.'; }), 'b', 'data-nav="claim"') +
+    kpi('อัตราเคลมต่อรายได้ <span class="accnote">ไม่รวมอุบัติเหตุ</span>', sc.rate != null ? sc.rate.toFixed(2) + '%' : '—',
+      (sc.rate == null ? '<span class="mut">ยังไม่มีรายได้ของช่วงนี้ในแผ่น "รายได้"</span>'
+        : all ? '<span class="mut">เฉพาะปีที่มีรายได้ (' + revYears[0] + (revYears.length > 1 ? '–' + revYears[revYears.length - 1] : '') + ')</span>'
+        : deltaTag(sc.rate, sp ? sp.rate : null, true, true)) +
+      (sc.rate != null ? pills(function (rs) { var s = stat(rs, scopeYears); return s.rate != null ? s.rate.toFixed(2) + '%' : '—'; }) : ''), '', 'data-scroll="ovRate"') +
+    kpi('อุบัติเหตุ <span class="accnote">แยกจากยอดรวม</span>', fmt(acc.length) + ' <small>เคส</small>', (all ? subAll : deltaTag(acc.length, hasPrev ? accP.length : null, true)) +
+      '<div class="dpills"><span>มูลค่า ' + mil(sum(acc, 'conf')) + ' ล.</span>' + (function () { var a = stat(acc, scopeYears); return a.rate != null ? '<span>อัตรา ' + a.rate.toFixed(2) + '%</span>' : ''; })() + '</div>', 'acccard', 'data-drill-q="dmgGroup=อุบัติเหตุ|billType=' + (bill === 'all' ? '*' : bill) + '" data-title="เคสอุบัติเหตุ · ' + esc(mLabel) + '"') +
+    '</section>';
 
-  // อัตราเคลมรายเดือน
-  var allMonths = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  function monthly(yy, b) {
+  // ===== กราฟอัตราเคลม =====
+  var viewOpts = [['total', 'รวม']].concat(bill === 'all' ? [['bill', 'แยก AB / CC']] : []).concat([['dmg', 'แยกประเภทความเสียหาย']]);
+  // ชุดข้อมูลตามมุมมอง: [{name, color, f(rows), b}]
+  var parts = view === 'bill' ? [{ name: 'AB', color: BCOL['Normal'], f: function (r) { return r.billType === 'Normal' && notAcc(r); }, b: 'Normal' }, { name: 'CC', color: BCOL['Cold Chain'], f: function (r) { return r.billType === 'Cold Chain' && notAcc(r); }, b: 'Cold Chain' }]
+    : view === 'dmg' ? DMG2.map(function (g) { return { name: g, color: DCOL[g], f: function (r) { return r.dmgGroup === g; } }; })
+    : null;
+  h += '<section class="card" id="ovRate"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start"><div><h2 class="ct">' +
+    (all ? 'อัตราเคลมรายปี' : 'อัตราเคลมรายเดือน ' + y + ' เทียบ ' + (y - 1)) + ' <span class="mut" style="font-weight:400;font-size:13px">(มูลค่ายืนยันเคลม ÷ รายได้)</span></h2>' +
+    '<p class="cs">' + (all ? 'กดที่แท่งของปีเพื่อดูรายเดือนของปีนั้น' : 'กดจุดในกราฟหรือแถวในตารางเพื่อเลือกเดือน') + (bill !== 'all' ? ' · เฉพาะ ' + BILL_LABEL[bill] : '') + '</p></div>' +
+    '<div class="fg">' + chips('overview.view', viewOpts, view) +
+    (!all && st.month !== 'all' ? '<button class="btn ghost" data-set="overview.month" data-val="all" style="min-height:36px">ดูทั้งปี</button>' : '') + '</div></div>';
+
+  var base = S.rows.filter(byBill);
+  function yearRows(yy) { return base.filter(function (r) { return r.y === yy; }); }
+  function fullMonths(yy) { var a = []; for (var i = 1; i <= 12; i++) if (yy !== maxY || i <= maxM) a.push(i); return a; }
+  // ข้อมูลรายเดือนของปี (ทั้งปี ไม่ขึ้นกับตัวกรองเดือน)
+  function monthly(yy, rows, b) {
     b = b || bill;
-    var rs = S.rows.filter(function (r) { return r.y === yy && (b === 'all' || r.billType === b); });
-    return allMonths.map(function (i) {
-      var mr = rs.filter(function (r) { return r.m === i + 1; }), rv = revOf(yy, i, b);
+    return MONTHS.map(function (_, i) {
       var future = yy === maxY && i + 1 > maxM;
-      return { n: future ? null : mr.length, c: future ? null : sum(mr, 'conf'), rev: rv, rate: !future && rv ? sum(mr, 'conf') / rv * 100 : null };
+      var mr = rows.filter(function (r) { return r.y === yy && r.m === i + 1; }), rv = revOf(yy, i, b), c = sum(mr, 'conf');
+      return { n: future ? null : mr.length, c: future ? null : c, rev: rv, rate: !future && rv ? c / rv * 100 : null };
     });
   }
-  var mc = monthly(y), mp = monthly(y - 1);
-  var hasRate = mc.some(function (x) { return x.rate != null; });
-  var split = st.split && bill === 'all';
-  var series = split
-    ? [{ name: 'AB ' + y, color: C.orange, data: monthly(y, 'Normal').map(function (x) { return x.rate; }) }, { name: 'CC ' + y, color: C.blue, data: monthly(y, 'Cold Chain').map(function (x) { return x.rate; }) }]
-    : [{ name: String(y - 1), color: YEAR_COLORS[y - 1] || C.gray, data: mp.map(function (x) { return x.rate; }) }, { name: String(y), color: YEAR_COLORS[y] || C.blue, data: mc.map(function (x) { return x.rate; }) }];
-  series = series.filter(function (s) { return s.data.some(function (v) { return v != null; }); });
-  h += '<section class="card" id="ovRate"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start"><div><h2 class="ct">อัตราเคลมรายเดือน (ต่อรายได้ค่าขนส่ง)</h2><p class="cs">ยืนยันมูลค่าเคลม ÷ รายได้ค่าขนส่ง' + (bill !== 'all' ? ' ' + BILL_LABEL[bill] : '') + ' × 100 · กดจุดหรือแถวเพื่อเลือกเดือน</p></div>' +
-    '<div class="fg">' + (bill === 'all' ? chips('overview.split', [['', 'รวม ' + y + ' เทียบ ' + (y - 1)], ['1', 'แยก AB / CC ' + y]], split ? '1' : '') : '') +
-    (st.month !== 'all' ? '<button class="btn ghost" data-set="overview.month" data-val="all" style="min-height:36px">ดูทั้งปี</button>' : '') + '</div></div>';
-  if (!hasRate) h += '<div class="empty">ยังไม่มีรายได้ของปี ' + y + ' ในแผ่น "รายได้" — เติมรายได้แล้วกราฟจะแสดงเอง</div>';
-  else h += lineChart(series, { label: 'อัตราเคลมรายเดือน', yFmt: function (v) { return v.toFixed(2) + '%'; }, pointAttr: function (i) { return 'data-set="overview.month" data-val="' + (i + 1) + '" style="cursor:pointer"'; } });
-  h += '<div class="tbox" style="margin-top:12px"><table><thead><tr><th>เดือน</th><th style="text-align:right">เคส</th><th style="text-align:right">ยืนยันมูลค่าเคลม</th><th style="text-align:right">รายได้ค่าขนส่ง</th><th style="text-align:right">อัตราเคลม ' + y + '</th><th style="text-align:right">อัตราเคลม ' + (y - 1) + '</th><th style="text-align:right">เปลี่ยนแปลง</th></tr></thead><tbody>' +
-    allMonths.map(function (i) {
-      var a = mc[i], b = mp[i];
-      if (a.n == null) return '';
-      var sel = String(st.month) === String(i + 1);
-      var d = a.rate != null && b.rate != null ? a.rate - b.rate : null;
-      return '<tr class="clickrow' + (sel ? ' me' : '') + '" data-set="overview.month" data-val="' + (i + 1) + '"><td>' + MONTHS[i] + '</td><td class="num">' + fmt(a.n) + '</td><td class="num">' + fmt(a.c) + '</td><td class="num">' + (a.rev ? fmt(a.rev) : '<span class="mut">—</span>') + '</td>' +
-        '<td class="num" style="font-weight:600">' + (a.rate != null ? a.rate.toFixed(2) + '%' : '—') + '</td><td class="num mut">' + (b.rate != null ? b.rate.toFixed(2) + '%' : '—') + '</td>' +
-        '<td class="num">' + (d == null ? '—' : '<span style="color:' + (d > 0 ? '#a8231d' : '#1f4f8f') + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(2) + '</span>') + '</td></tr>';
-    }).join('') + '</tbody></table></div><p class="note">▲ สีแดง = อัตราเคลมสูงขึ้นจากปีก่อน (แย่ลง) · ▼ สีน้ำเงิน = ลดลง (ดีขึ้น) · เดือนล่าสุดอาจยังไม่นิ่ง</p></section>';
 
-
-  // สรุปตามประเภทบิล × ประเภทเคลม
-  var bills = [['Normal', 'AB (Normal)'], ['Cold Chain', 'CC (Cold Chain)'], ['*', 'รวม']];
-  var cols = DMG_GROUPS.concat(['*']);
-  function cell(rs, b, g) { return rs.filter(function (r) { return (b === '*' || r.billType === b) && (g === '*' || r.dmgGroup === g); }); }
-  h += '<section class="card"><h2 class="ct">สรุปตามประเภทบิล × ประเภทเคลม</h2><p class="cs">' + mLabel + ' · จำนวนเคส / มูลค่ายืนยัน · ▲▼ เทียบจำนวนเคสช่วงเดียวกันปีก่อน · กดช่องเพื่อดูรายการบิล</p><div class="tbox"><table><thead><tr><th>ประเภทบิล</th>' +
-    cols.map(function (g) { return '<th style="text-align:right">' + (g === '*' ? 'รวม' : g) + '</th>'; }).join('') + '<th style="text-align:right">อัตราเคลม</th><th style="text-align:right">ปีก่อน</th></tr></thead><tbody>' +
-    bills.map(function (b) {
-      var rr = rate(y, cell(curAll, b[0], '*'), b[0] === '*' ? 'all' : b[0]), rp2 = hasPrev ? rate(y - 1, cell(prevAll, b[0], '*'), b[0] === '*' ? 'all' : b[0]) : null;
-      return '<tr' + (b[0] === '*' ? ' style="font-weight:600"' : '') + '><td>' + b[1] + '</td>' + cols.map(function (g) {
-        var c = cell(curAll, b[0], g), p = cell(prevAll, b[0], g);
-        var d = hasPrev && p.length ? (c.length - p.length) / p.length * 100 : null;
-        var dt = !hasPrev ? '' : p.length < 10 ? '<div style="font-size:11px" class="mut">ปีก่อน ' + fmt(p.length) + ' เคส</div>' :
-          '<div style="font-size:11px;color:' + (d > 0 ? '#a8231d' : '#1f4f8f') + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(0) + '%</div>';
-        return '<td class="num clickcell" data-drill-q="billType=' + b[0] + '|dmgGroup=' + g + '" data-title="' + esc(b[1] + ' · ' + (g === '*' ? 'ทุกประเภทเคลม' : g)) + '"><div>' + fmt(c.length) + ' เคส</div><div class="mut" style="font-size:12px">' + fmt(sum(c, 'conf')) + ' บาท</div>' + dt + '</td>';
-      }).join('') + '<td class="num" style="font-weight:600">' + (rr ? rr.rate.toFixed(2) + '%' : '—') + '</td><td class="num mut">' + (rp2 ? rp2.rate.toFixed(2) + '%' : '—') + '</td></tr>';
-    }).join('') + '</tbody></table></div><p class="note">สูญหาย = สินค้าสูญหาย + สูญหายบางส่วน + สูญหายทั้งหมด · ไม่นับประเภท "บิลส่งไม่ได้ แก้ไขที่อยู่/เบอร์โทร" เพราะไม่ใช่เคสเคลม</p></section>';
-
-  // สรุปสั้นจากเมนูอื่น
-  var topC = groupBy(cur, function (r) { return r.sender; }).sort(byN).slice(0, 5);
-  var topU = groupBy(cur.filter(function (r) { return r.unit; }), function (r) { return r.unit; }).sort(byN).slice(0, 5);
-  var pendRows = cur.filter(DRILL.pendAny.f);
-  var pendBy = groupBy(pendRows, function (r) { return PENDING[r.clearCode] ? r.clearSt : r.claimSt; }).sort(function (a, b) { return a.key < b.key ? -1 : 1; });
-  function mini(title, sub, list, go, link) {
-    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 class="ct">' + title + '</h2><a href="#' + link + '" style="font-size:13px">ดูทั้งหมด ›</a></div><p class="cs">' + sub + '</p>' +
-      (list.length ? '<table><tbody>' + list.map(function (g, i) {
-        return '<tr><td class="mut" style="width:24px">' + (i + 1) + '</td><td><button class="linkish" data-go="' + go + '" data-val="' + esc(g.key) + '">' + esc(g.key) + '</button></td><td class="num">' + fmt(g.n) + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<div class="empty">ไม่มีข้อมูล</div>') + '</div>';
+  if (all) {
+    // แท่งรายปี
+    var groups = parts || [{ name: 'รวม', color: C.blue, f: notAcc }];
+    var yrs = S.years.map(function (yy) {
+      var rs = yearRows(yy), ms = fullMonths(yy);
+      return { y: yy, vals: groups.map(function (g) {
+        var gr = rs.filter(g.f), rev = 0, rc = 0;
+        ms.forEach(function (m) { var rv = revOf(yy, m - 1, g.b || bill); if (rv) { rev += rv; gr.forEach(function (r) { if (r.m === m) rc += r.conf; }); } });
+        return rev ? rc / rev * 100 : null;
+      }) };
+    });
+    var vmax = niceMax(Math.max.apply(null, [0].concat.apply([0], yrs.map(function (x) { return x.vals.filter(function (v) { return v != null; }); }))) * 1.1);
+    var narrow = window.innerWidth < 700, W = narrow ? 440 : 900, H = narrow ? 300 : 280, L = 46, B = 44, T = 18, cw = (W - L - 10) / yrs.length;
+    var yv = function (v) { return H - B - v / vmax * (H - T - B); };
+    var s = '<svg class="svgc" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="อัตราเคลมรายปี">';
+    for (var k = 0; k <= 4; k++) { var gv = vmax * k / 4; s += '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + yv(gv) + '" y2="' + yv(gv) + '" stroke="' + (k ? '#efeee9' : '#c9c8c2') + '"/><text x="' + (L - 8) + '" y="' + (yv(gv) + 4) + '" font-size="11" fill="#5f5e5a" text-anchor="end">' + gv.toFixed(2) + '%</text>'; }
+    yrs.forEach(function (x, i) {
+      var cx = L + i * cw, bw = cw * 0.72 / groups.length, x0 = cx + cw * 0.14;
+      var none = x.vals.every(function (v) { return v == null; });
+      s += '<g class="ybar" data-set="overview.year" data-val="' + x.y + '" style="cursor:pointer"><rect x="' + cx + '" y="' + T + '" width="' + cw + '" height="' + (H - T - B) + '" fill="transparent"/>';
+      if (none) s += '<rect x="' + (cx + cw * 0.12) + '" y="' + (H - B - 54) + '" width="' + (cw * 0.76) + '" height="50" rx="6" fill="#f1f0ec" stroke="#d6d5d0" stroke-dasharray="4 3"/><text x="' + (cx + cw / 2) + '" y="' + (H - B - 33) + '" font-size="11" fill="#5f5e5a" text-anchor="middle">ยังไม่มีรายได้</text><text x="' + (cx + cw / 2) + '" y="' + (H - B - 17) + '" font-size="11" fill="#5f5e5a" text-anchor="middle">' + fmt(yearRows(x.y).length) + ' เคส</text>';
+      x.vals.forEach(function (v, j) {
+        if (v == null) return;
+        var bx = x0 + j * bw;
+        s += '<rect x="' + (bx + 2) + '" y="' + yv(v) + '" width="' + Math.max(2, bw - 4) + '" height="' + (H - B - yv(v)) + '" rx="3" fill="' + groups[j].color + '"><title>' + x.y + ' · ' + groups[j].name + ' ' + v.toFixed(2) + '%</title></rect>' +
+          '<text x="' + (bx + bw / 2) + '" y="' + (yv(v) - 5) + '" font-size="11" font-weight="600" fill="#2b2a28" text-anchor="middle">' + v.toFixed(2) + '</text>';
+      });
+      s += '<text x="' + (cx + cw / 2) + '" y="' + (H - B + 18) + '" font-size="12" fill="#2b2a28" text-anchor="middle" font-weight="600">' + x.y + '</text>' +
+        (x.y === maxY && maxM < 12 ? '<text x="' + (cx + cw / 2) + '" y="' + (H - B + 34) + '" font-size="11" fill="#5f5e5a" text-anchor="middle">ม.ค.–' + MONTHS[maxM - 1] + '</text>' : '') + '</g>';
+    });
+    s += '</svg>';
+    if (groups.length > 1) h += '<div class="legend">' + groups.map(function (g) { return '<span><i style="background:' + g.color + '"></i>' + g.name + '</span>'; }).join('') + '</div>';
+    h += s;
+  } else {
+    var series;
+    if (view === 'total') {
+      parts = [{ name: '', color: C.blue, f: notAcc }];
+    }
+    var yy2 = function (v) { return String(v).slice(-2); };
+    series = [];
+    parts.forEach(function (p) {
+      var rows = base.filter(p.f);
+      series.push({ name: (p.name ? p.name + ' ' + yy2(y - 1) : String(y - 1)), color: p.color, dash: true, data: monthly(y - 1, rows, p.b).map(function (x) { return x.rate; }) });
+    });
+    parts.forEach(function (p) {
+      var rows = base.filter(p.f);
+      series.push({ name: (p.name ? p.name + ' ' + yy2(y) : String(y)), color: p.color, data: monthly(y, rows, p.b).map(function (x) { return x.rate; }) });
+    });
+    series = series.filter(function (s) { return s.data.some(function (v) { return v != null; }); });
+    if (!series.length) h += '<div class="empty">ยังไม่มีรายได้ของปี ' + y + ' ในแผ่น "รายได้" — เติมรายได้แล้วกราฟจะแสดงอัตราเคลมอัตโนมัติ</div>';
+    else h += '<div class="legend">' + (view === 'total' ? '' : parts.map(function (p) { return '<span><i style="background:' + p.color + '"></i>' + p.name + '</span>'; }).join('')) +
+      '<span><svg width="26" height="8"><line x1="0" x2="26" y1="4" y2="4" stroke="#2b2a28" stroke-width="2.4"/></svg>' + y + '</span><span><svg width="26" height="8"><line x1="0" x2="26" y1="4" y2="4" stroke="#2b2a28" stroke-width="1.6" stroke-dasharray="5 4" opacity=".6"/></svg>' + (y - 1) + ' (ปีก่อน)</span></div>' +
+      lineChart(series, { label: 'อัตราเคลมรายเดือน', yFmt: function (v) { return v.toFixed(2) + '%'; }, pointAttr: function (i) { return 'data-set="overview.month" data-val="' + (i + 1) + '" style="cursor:pointer"'; } });
   }
-  h += '<section class="grid g3">' +
-    mini('Top 5 ลูกค้า', 'จำนวนเคส · ' + mLabel, topC, 'customer', 'customer') +
-    mini('Top 5 หน่วยงานที่ทำให้เกิดเหตุ', 'จำนวนเคส · ' + mLabel, topU, 'unit', 'unit') +
-    '<div class="card" style="border-color:' + C.red + '"><h2 class="ct">เคสค้างแยกตามสถานะ</h2><p class="cs">' + fmt(pendRows.length) + ' เคส · ' + mLabel + ' · กดเพื่อดูรายการบิล</p>' +
-    (pendBy.length ? '<div style="display:flex;flex-direction:column;gap:8px">' + pendBy.map(function (g) {
-      var field = PENDING[code(g.key)] ? 'clearSt' : 'claimSt';
-      return '<button type="button" class="hb drill n3" data-drill-field="' + field + '" data-val="' + esc(g.key) + '" style="grid-template-columns:1fr 64px"><span>' + esc(g.key) + '</span><span class="num" style="font-weight:600;color:#a8231d">' + fmt(g.n) + '</span></button>';
-    }).join('') + '</div>' : '<div class="empty">ไม่มีเคสค้าง</div>') + '</div></section>';
+
+  // ===== ตารางข้อมูล · คอม = แยกคอลัมน์ (เคส/มูลค่า/อัตรา) · มือถือ = อัตราเคลมอย่างเดียว =====
+  h += '<p class="note">อัตราเคลม = มูลค่ายืนยันเคลม ÷ รายได้ของเดือนเดียวกัน · คำนวณเฉพาะเดือนที่มีรายได้ในแผ่น "รายได้" · ไม่รวมเคสอุบัติเหตุ</p></section>';
+  var COLS = DMG_GROUPS.concat(['*']);
+  var COLNAME = function (g) { return g === '*' ? 'รวม' : g; };
+  function cellRows(rs, g) { return g === '*' ? rs.filter(notAcc) : grp(rs, g); }
+  // คำนวณ 1 แถว: rows / prevRows = ทุกประเภท (ยังไม่ตัดอุบัติเหตุ)
+  function rowData(rows, prevRows, yrs, pyrs, msFn) {
+    return COLS.map(function (g) {
+      var c = cellRows(rows, g), cs = stat(c, yrs, null, msFn);
+      var ps = prevRows ? stat(cellRows(prevRows, g), pyrs, null, msFn) : null;
+      return { g: g, n: c.length, c: cs.c, r: cs.rate, pr: ps ? ps.rate : null, rev: cs.rev };
+    });
+  }
+  function rateHtml(x) {
+    if (x.r == null) return '<span class="mut">—</span>';
+    var d = x.pr != null ? x.r - x.pr : null;
+    return x.r.toFixed(2) + '%' + (d == null || Math.abs(d) < 0.005 ? ' <span style="visibility:hidden">▲</span>' :
+      ' <span title="ปีก่อน ' + x.pr.toFixed(2) + '%" style="color:' + (d > 0 ? '#a8231d' : '#1f4f8f') + '">' + (d > 0 ? '▲' : '▼') + '</span>');
+  }
+  var list = [];
+  if (all) {
+    S.years.forEach(function (yy) {
+      var ms = function () { return fullMonths(yy); }, hp = S.years.indexOf(yy - 1) >= 0;
+      list.push({ lbl: yy + (yy === maxY && maxM < 12 ? '<div class="mut" style="font-size:11px">ม.ค.–' + MONTHS[maxM - 1] + '</div>' : ''), attrs: ' data-set="overview.year" data-val="' + yy + '"', cls: 'clickrow',
+        d: rowData(yearRows(yy), hp ? yearRows(yy - 1).filter(function (r) { return fullMonths(yy).indexOf(r.m) >= 0; }) : null, [yy], [yy - 1], ms) });
+    });
+    list.push({ lbl: 'รวมทุกปี', attrs: '', cls: 'trtot', d: rowData(base, null, S.years, null, fullMonths) });
+  } else {
+    var hp = S.years.indexOf(y - 1) >= 0;
+    MONTHS.forEach(function (_, i) {
+      var m = i + 1; if (y === maxY && m > maxM) return;
+      list.push({ lbl: MONTHS[i], attrs: ' data-set="overview.month" data-val="' + m + '"', cls: 'clickrow' + (String(st.month) === String(m) ? ' me' : ''),
+        d: rowData(base.filter(function (r) { return r.y === y && r.m === m; }), hp ? base.filter(function (r) { return r.y === y - 1 && r.m === m; }) : null, [y], [y - 1], function () { return [m]; }) });
+    });
+    list.push({ lbl: 'รวม', attrs: '', cls: 'trtot', d: rowData(yearRows(y), hp ? yearRows(y - 1).filter(function (r) { return fullMonths(y).indexOf(r.m) >= 0; }) : null, [y], [y - 1], function () { return fullMonths(y); }) });
+  }
+  var dotH = function (g) { return g === '*' ? '' : '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + DCOL[g] + ';margin-right:5px"></span>'; };
+  var gcls = function (g, first) { return (g === 'อุบัติเหตุ' ? ' acc' : '') + (g === '*' ? ' totcol' : '') + (first ? ' gsep' : ''); };
+  var rowLbl = all ? 'ปี' : 'เดือน';
+  // แบบ ก (คอม)
+  var tA = '<table class="tblA"><thead><tr><th rowspan="2" style="vertical-align:bottom">' + rowLbl + '</th><th rowspan="2" class="num revcol" style="vertical-align:bottom">ยอดขาย (บาท)</th>' +
+    COLS.map(function (g) { return '<th colspan="3" class="gh' + gcls(g, true) + '">' + dotH(g) + COLNAME(g) + (g === '*' ? ' <span class="accnote">ไม่รวมอุบัติเหตุ</span>' : '') + '</th>'; }).join('') + '</tr><tr>' +
+    COLS.map(function (g) { return '<th class="num' + gcls(g, true) + '">เคส</th><th class="num' + gcls(g) + '">มูลค่า (บาท)</th><th class="num' + gcls(g) + '">อัตรา</th>'; }).join('') + '</tr></thead><tbody>' +
+    list.map(function (row) {
+      var rv = row.d[row.d.length - 1].rev;
+      return '<tr class="' + row.cls + '"' + row.attrs + '><td>' + row.lbl + '</td><td class="num revcol">' + (rv ? fmt(rv) : '<span class="mut">—</span>') + '</td>' + row.d.map(function (x) {
+        return '<td class="num' + gcls(x.g, true) + '">' + fmt(x.n) + '</td><td class="num' + gcls(x.g) + '">' + fmt(x.c) + '</td><td class="num rt' + gcls(x.g) + '">' + rateHtml(x) + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+  // แบบ ค (มือถือ)
+  var tC = '<table class="tblC"><thead><tr><th>' + rowLbl + '</th>' +
+    COLS.map(function (g) { return '<th class="num' + gcls(g) + '">' + dotH(g) + COLNAME(g) + '</th>'; }).join('') + '<th class="num">เคสรวม</th><th class="num">มูลค่ารวม</th><th class="num">ยอดขาย</th></tr></thead><tbody>' +
+    list.map(function (row) {
+      var t = row.d[row.d.length - 1];
+      return '<tr class="' + row.cls + '"' + row.attrs + '><td>' + row.lbl + '</td>' + row.d.map(function (x) { return '<td class="num rt' + gcls(x.g) + '">' + rateHtml(x) + '</td>'; }).join('') +
+        '<td class="num">' + fmt(t.n) + '</td><td class="num">' + mil(t.c) + ' ล.</td><td class="num">' + (t.rev ? mil(t.rev) + ' ล.' : '—') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  var tip = 'ยอดขาย = รายได้จากแผ่น "รายได้"' + (bill !== 'all' ? ' (เฉพาะ ' + (bill === 'Normal' ? 'AB' : 'CC') + ')' : ' (AB + CC)') + '\nอัตรา = มูลค่ายืนยัน ÷ ยอดขาย\nสูญหาย = สินค้าสูญหาย + สูญหายบางส่วน + สูญหายทั้งหมด\nรวม = เสียหาย + สูญหาย (ไม่นับอุบัติเหตุ)\n▲ แดง = อัตราเคลมสูงขึ้นจากปีก่อน (แย่ลง) · ▼ น้ำเงิน = ลดลง (ดีขึ้น)' + (all ? '\nปีล่าสุดเทียบช่วงเดือนเดียวกันของปีก่อน' : '');
+  h += '<section class="card"><h2 class="ct">' + (all ? 'ข้อมูลรายปี' : 'ข้อมูลรายเดือน ' + y) + ' <span class="infoi" title="' + esc(tip) + '">ⓘ</span></h2><p class="cs">' + (bill !== 'all' ? 'เฉพาะ ' + BILL_LABEL[bill] + ' · ' : '') +
+    '<span class="onlyC">ช่องประเภท = อัตราเคลม · </span><span style="color:#a8231d">▲</span> แย่ลง <span style="color:#1f4f8f">▼</span> ดีขึ้น เทียบปีก่อน</p>' +
+    '<div class="tbox onlyA">' + tA + '</div><div class="tbox onlyC">' + tC + '</div></section>';
+
+  // ===== สรุปเป็นประโยค + ช่วงข้อมูล =====
+  var up = function (d, unit) { return (d > 0 ? '<span style="color:#a8231d">เพิ่มขึ้น ' : '<span style="color:#1f4f8f">ลดลง ') + Math.abs(d).toFixed(unit === '%' ? 0 : 2) + (unit === '%' ? '%' : ' จุด') + '</span>'; };
+  var ins = [];
+  var billTxt = bill !== 'all' ? ' · ' + (bill === 'Normal' ? 'AB' : 'CC') : '';
+  if (!all) {
+    if (sc.rate != null) {
+      var t = '<b>' + mLabel + '</b>' + billTxt + ' อัตราเคลม <b>' + sc.rate.toFixed(2) + '%</b>';
+      if (sp && sp.rate != null) {
+        var dd = sc.rate - sp.rate;
+        t += Math.abs(dd) < 0.005 ? ' เท่ากับช่วงเดียวกันปีก่อน' : ' ' + up(dd) + ' จากช่วงเดียวกันปีก่อน (' + sp.rate.toFixed(2) + '%)';
+        var drv = DMG2.map(function (g) { var a = stat(grp(cur, g), [y]), b2 = stat(grp(prev, g), [y - 1]); return { g: g, d: a.rate != null && b2.rate != null ? a.rate - b2.rate : 0 }; })
+          .filter(function (x) { return x.d * dd > 0; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); })[0];
+        if (drv && Math.abs(dd) >= 0.005) t += ' ส่วนใหญ่มาจาก<b>' + drv.g + '</b>ที่' + (drv.d > 0 ? 'เพิ่มขึ้น ' : 'ลดลง ') + Math.abs(drv.d).toFixed(2) + ' จุด';
+      }
+      ins.push(t);
+      if (st.month === 'all') {
+        var mm = monthly(y, base.filter(notAcc)).map(function (x, i) { return { i: i, r: x.rate }; }).filter(function (x) { return x.r != null; }).sort(function (a, b) { return b.r - a.r; });
+        if (mm.length > 1) ins.push('เดือนที่อัตราเคลมสูงสุดคือ <b>' + MONTHS[mm[0].i] + '</b> (' + mm[0].r.toFixed(2) + '%) · ต่ำสุดคือ ' + MONTHS[mm[mm.length - 1].i] + ' (' + mm[mm.length - 1].r.toFixed(2) + '%)');
+      }
+    } else {
+      ins.push('<b>' + mLabel + '</b>' + billTxt + ' เคสแจ้งเคลม <b>' + fmt(sc.n) + '</b> เคส' + (sp ? ' ' + up((sc.n - sp.n) / (sp.n || 1) * 100, '%') + ' จากช่วงเดียวกันปีก่อน' : '') + ' · ยังคำนวณอัตราเคลมไม่ได้เพราะยังไม่มีรายได้ของช่วงนี้');
+    }
+    if (hasPrev && accP.length) ins.push('อุบัติเหตุ ' + fmt(acc.length) + ' เคส ' + (acc.length === accP.length ? 'เท่ากับปีก่อน' : up((acc.length - accP.length) / accP.length * 100, '%') + ' จากปีก่อน'));
+  } else {
+    var yrRates = S.years.map(function (yy) {
+      var ms = function () { return fullMonths(yy); };
+      var a = stat(yearRows(yy).filter(notAcc), [yy], null, ms);
+      var b2 = S.years.indexOf(yy - 1) >= 0 ? stat(yearRows(yy - 1).filter(function (r) { return notAcc(r) && fullMonths(yy).indexOf(r.m) >= 0; }), [yy - 1], null, ms) : null;
+      return { y: yy, r: a.rate, p: b2 ? b2.rate : null };
+    }).filter(function (x) { return x.r != null; });
+    if (yrRates.length) {
+      var srt = yrRates.slice().sort(function (a, b) { return b.r - a.r; }), last = yrRates[yrRates.length - 1];
+      ins.push('อัตราเคลม' + billTxt + 'สูงสุดคือปี <b>' + srt[0].y + '</b> (' + srt[0].r.toFixed(2) + '%)' + (srt.length > 1 ? ' · ต่ำสุดคือปี <b>' + srt[srt.length - 1].y + '</b> (' + srt[srt.length - 1].r.toFixed(2) + '%)' : ''));
+      ins.push('ปีล่าสุด <b>' + last.y + (last.y === maxY && maxM < 12 ? ' (ม.ค.–' + MONTHS[maxM - 1] + ')' : '') + '</b> อัตราเคลม <b>' + last.r.toFixed(2) + '%</b>' + (last.p != null ? ' ' + up(last.r - last.p) + ' จากช่วงเดียวกันปีก่อน (' + last.p.toFixed(2) + '%)' : ''));
+    }
+  }
+  // ช่วงข้อมูล
+  var revLast = null, noRev = [];
+  S.years.forEach(function (yy) {
+    var any = false;
+    for (var i = 0; i < 12; i++) if (revOf(yy, i, 'all')) { any = true; revLast = [yy, i]; }
+    if (!any) noRev.push(yy);
+  });
+  var cov = 'ข้อมูลเคลมถึง ' + thaiDate(S.maxDate) + (revLast ? ' · รายได้ถึง ' + MONTHS[revLast[1]] + ' ' + revLast[0] : ' · ยังไม่มีข้อมูลรายได้') +
+    (noRev.length ? ' · <span style="color:#a8231d">ยังไม่มีรายได้ปี ' + noRev.join(', ') + '</span> (อัตราเคลมของปีนี้ยังคำนวณไม่ได้)' : '') + ' · ยอดรวมและอัตราเคลมในหน้านี้ไม่รวมอุบัติเหตุ';
+  h = h.replace('%%INSIGHT%%', '<section class="insight">' + (ins.length ? ins.join('<br>') : '') + '<div class="cov">' + cov + '</div></section>');
   return h;
 }
+
 
 /* CLAIM NIM DASHBOARD — main.js : เมนู 3, 4 และการทำงานของหน้าเว็บ */
 'use strict';
@@ -1271,6 +1456,7 @@ function render() {
   S.ctx = []; S.ctxAll = null;
   var html = p === 'assess' ? renderAssess() : p === 'customer' ? renderCustomer() : p === 'unit' ? renderUnit() : p === 'claim' ? renderClaim() : renderOverview();
   $('view').innerHTML = html;
+  document.body.classList.toggle('pg-white', p === 'overview');
   $('srcInfo').textContent = 'ข้อมูลถึง ' + thaiDate(S.maxDate) + ' · อัปเดตเมื่อ ' + S.updated;
 }
 
@@ -1300,7 +1486,7 @@ document.addEventListener('click', function (e) {
   if (t.dataset.drillQ) {
     var conds = t.dataset.drillQ.split('|').map(function (x) { var kv = x.split('='); return [kv[0], kv.slice(1).join('=')]; });
     var src = S.ctxAll || S.ctx;
-    openModal(t.dataset.title || 'รายการบิล', src.filter(function (r) { return conds.every(function (c) { return c[1] === '*' || r[c[0]] === c[1]; }); }));
+    openModal(t.dataset.title || 'รายการบิล', src.filter(function (r) { return conds.every(function (c) { return c[1] === '*' || (c[1].charAt(0) === '!' ? r[c[0]] !== c[1].slice(1) : r[c[0]] === c[1]); }); }));
     return;
   }
   if (t.dataset.drillField) {
