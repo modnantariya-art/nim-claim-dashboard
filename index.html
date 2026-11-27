@@ -110,6 +110,7 @@ table.tblA th,table.tblA td{padding-left:8px;padding-right:8px}
 .totcol{background:#f3f7fc}
 td.acc,th.acc{color:var(--muted)}
 .infoi{font-size:14px;font-weight:400;color:var(--faint);cursor:help;margin-left:4px}
+.clsplit{font-size:12px;color:var(--ink2);margin-top:6px}.clsplit b{font-weight:600}
 tr.trtot td{font-weight:600;border-top:2px solid #c9c8c2}
 tr.me td{background:var(--blue-l);font-weight:600}
 .tbox{overflow-x:auto}
@@ -916,6 +917,9 @@ function renderOverview() {
   var DCOL = { 'เสียหาย': C.blue, 'สูญหาย': C.orange, 'อุบัติเหตุ': C.aqua };
   var BCOL = { 'Normal': C.orange, 'Cold Chain': C.blue };
   var byBill = function (r) { return bill === 'all' || r.billType === bill; };
+  // CC ยกเลิก ไม่ใช่เคสเคลม → ไม่นับในหน้าภาพรวม · A89 นับเป็นเคสแจ้งเคลม แต่ไม่นับเป็นเคสเคลมได้
+  var notCC = function (r) { return r.claimCode !== 'CC'; };
+  var isA89 = function (r) { return r.claimCode === 'A89'; };
   // ยอดรวมในหน้าภาพรวม = เสียหาย + สูญหาย (ไม่รวมอุบัติเหตุ)
   var notAcc = function (r) { return r.dmgGroup !== 'อุบัติเหตุ'; };
   var DMG2 = DMG_GROUPS.filter(function (g) { return g !== 'อุบัติเหตุ'; });
@@ -926,8 +930,8 @@ function renderOverview() {
   }
   var scopeYears = all ? S.years.slice() : [y];
   function inScope(yy) { return function (r) { return r.y === yy && monthsOf(yy).indexOf(r.m) >= 0; }; }
-  var curAll = all ? S.rows.filter(function (r) { return S.years.indexOf(r.y) >= 0; }) : S.rows.filter(inScope(y));
-  var prevAll = all ? [] : S.rows.filter(inScope(y - 1));
+  var curAll = (all ? S.rows.filter(function (r) { return S.years.indexOf(r.y) >= 0; }) : S.rows.filter(inScope(y))).filter(notCC);
+  var prevAll = all ? [] : S.rows.filter(inScope(y - 1)).filter(notCC);
   var cur = curAll.filter(byBill), prev = prevAll.filter(byBill);
   S.ctx = cur; S.ctxAll = curAll;
   var hasPrev = !all && S.years.indexOf(y - 1) >= 0 && prev.length > 0;
@@ -963,7 +967,7 @@ function renderOverview() {
   var subAll = '<span class="mut">' + mLabel + '</span>';
   var acc = cur.filter(function (r) { return !notAcc(r); }), accP = prev.filter(function (r) { return !notAcc(r); });
   h += '<section class="kpis k4">' +
-    kpi('เคสแจ้งเคลม <span class="accnote">ไม่รวมอุบัติเหตุ</span>', fmt(sc.n), (all ? subAll : deltaTag(sc.n, sp ? sp.n : null, true)) + pills(function (rs) { return fmt(rs.length); }), '', 'data-nav="claim"') +
+    kpi('เคสแจ้งเคลม <span class="accnote">ไม่รวมอุบัติเหตุ</span>', fmt(sc.n), (all ? subAll : deltaTag(sc.n, sp ? sp.n : null, true)) + (function () { var t = cur.filter(notAcc), no = t.filter(isA89).length; return '<div class="clsplit">เคลมได้ <b>' + fmt(t.length - no) + '</b> เคส · ไม่เคลม <b>' + fmt(no) + '</b> เคส</div>'; })() + pills(function (rs) { return fmt(rs.length); }), '', 'data-nav="claim"') +
     kpi('ยืนยันมูลค่าเคลม <span class="accnote">ไม่รวมอุบัติเหตุ</span>', mil(sc.c) + ' <small>ล้านบาท</small>', (all ? subAll : deltaTag(sc.c, sp ? sp.c : null, true)) + pills(function (rs) { return mil(sum(rs, 'conf')) + ' ล.'; }), 'b', 'data-nav="claim"') +
     kpi('อัตราเคลมต่อรายได้ <span class="accnote">ไม่รวมอุบัติเหตุ</span>', sc.rate != null ? sc.rate.toFixed(2) + '%' : '—',
       (sc.rate == null ? '<span class="mut">ยังไม่มีรายได้ของช่วงนี้ในแผ่น "รายได้"</span>'
@@ -986,7 +990,7 @@ function renderOverview() {
     '<div class="fg">' + chips('overview.view', viewOpts, view) +
     (!all && st.month !== 'all' ? '<button class="btn ghost" data-set="overview.month" data-val="all" style="min-height:36px">ดูทั้งปี</button>' : '') + '</div></div>';
 
-  var base = S.rows.filter(byBill);
+  var base = S.rows.filter(function (r) { return byBill(r) && notCC(r); });
   function yearRows(yy) { return base.filter(function (r) { return r.y === yy; }); }
   function fullMonths(yy) { var a = []; for (var i = 1; i <= 12; i++) if (yy !== maxY || i <= maxM) a.push(i); return a; }
   // ข้อมูลรายเดือนของปี (ทั้งปี ไม่ขึ้นกับตัวกรองเดือน)
@@ -1064,7 +1068,7 @@ function renderOverview() {
     return COLS.map(function (g) {
       var c = cellRows(rows, g), cs = stat(c, yrs, null, msFn);
       var ps = prevRows ? stat(cellRows(prevRows, g), pyrs, null, msFn) : null;
-      return { g: g, n: c.length, c: cs.c, r: cs.rate, pr: ps ? ps.rate : null, rev: cs.rev };
+      return { g: g, n: c.filter(function (r) { return !isA89(r); }).length, c: cs.c, r: cs.rate, pr: ps ? ps.rate : null, rev: cs.rev };
     });
   }
   function rateHtml(x) {
@@ -1096,7 +1100,7 @@ function renderOverview() {
   // แบบ ก (คอม)
   var tA = '<table class="tblA"><thead><tr><th rowspan="2" style="vertical-align:bottom">' + rowLbl + '</th><th rowspan="2" class="num revcol" style="vertical-align:bottom">ยอดขาย (บาท)</th>' +
     COLS.map(function (g) { return '<th colspan="3" class="gh' + gcls(g, true) + '">' + dotH(g) + COLNAME(g) + (g === '*' ? ' <span class="accnote">ไม่รวมอุบัติเหตุ</span>' : '') + '</th>'; }).join('') + '</tr><tr>' +
-    COLS.map(function (g) { return '<th class="num' + gcls(g, true) + '">เคส</th><th class="num' + gcls(g) + '">มูลค่า (บาท)</th><th class="num' + gcls(g) + '">อัตรา</th>'; }).join('') + '</tr></thead><tbody>' +
+    COLS.map(function (g) { return '<th class="num' + gcls(g, true) + '">เคลมได้ (เคส)</th><th class="num' + gcls(g) + '">มูลค่า (บาท)</th><th class="num' + gcls(g) + '">อัตรา</th>'; }).join('') + '</tr></thead><tbody>' +
     list.map(function (row) {
       var rv = row.d[row.d.length - 1].rev;
       return '<tr class="' + row.cls + '"' + row.attrs + '><td>' + row.lbl + '</td><td class="num revcol">' + (rv ? fmt(rv) : '<span class="mut">—</span>') + '</td>' + row.d.map(function (x) {
@@ -1105,13 +1109,13 @@ function renderOverview() {
     }).join('') + '</tbody></table>';
   // แบบ ค (มือถือ)
   var tC = '<table class="tblC"><thead><tr><th>' + rowLbl + '</th>' +
-    COLS.map(function (g) { return '<th class="num' + gcls(g) + '">' + dotH(g) + COLNAME(g) + '</th>'; }).join('') + '<th class="num">เคสรวม</th><th class="num">มูลค่ารวม</th><th class="num">ยอดขาย</th></tr></thead><tbody>' +
+    COLS.map(function (g) { return '<th class="num' + gcls(g) + '">' + dotH(g) + COLNAME(g) + '</th>'; }).join('') + '<th class="num">เคลมได้ (เคส)</th><th class="num">มูลค่ารวม</th><th class="num">ยอดขาย</th></tr></thead><tbody>' +
     list.map(function (row) {
       var t = row.d[row.d.length - 1];
       return '<tr class="' + row.cls + '"' + row.attrs + '><td>' + row.lbl + '</td>' + row.d.map(function (x) { return '<td class="num rt' + gcls(x.g) + '">' + rateHtml(x) + '</td>'; }).join('') +
         '<td class="num">' + fmt(t.n) + '</td><td class="num">' + mil(t.c) + ' ล.</td><td class="num">' + (t.rev ? mil(t.rev) + ' ล.' : '—') + '</td></tr>';
     }).join('') + '</tbody></table>';
-  var tip = 'ยอดขาย = รายได้จากแผ่น "รายได้"' + (bill !== 'all' ? ' (เฉพาะ ' + (bill === 'Normal' ? 'AB' : 'CC') + ')' : ' (AB + CC)') + '\nอัตรา = มูลค่ายืนยัน ÷ ยอดขาย\nสูญหาย = สินค้าสูญหาย + สูญหายบางส่วน + สูญหายทั้งหมด\nรวม = เสียหาย + สูญหาย (ไม่นับอุบัติเหตุ)\n▲ แดง = อัตราเคลมสูงขึ้นจากปีก่อน (แย่ลง) · ▼ น้ำเงิน = ลดลง (ดีขึ้น)' + (all ? '\nปีล่าสุดเทียบช่วงเดือนเดียวกันของปีก่อน' : '');
+  var tip = 'ยอดขาย = รายได้จากแผ่น "รายได้"' + (bill !== 'all' ? ' (เฉพาะ ' + (bill === 'Normal' ? 'AB' : 'CC') + ')' : ' (AB + CC)') + '\nอัตรา = มูลค่ายืนยัน ÷ ยอดขาย\nสูญหาย = สินค้าสูญหาย + สูญหายบางส่วน + สูญหายทั้งหมด\nเคส = เคสที่เคลมได้ (ไม่นับ A89 ปิดจบไม่เคลม และ CC ยกเลิก)\nรวม = เสียหาย + สูญหาย (ไม่นับอุบัติเหตุ)\n▲ แดง = อัตราเคลมสูงขึ้นจากปีก่อน (แย่ลง) · ▼ น้ำเงิน = ลดลง (ดีขึ้น)' + (all ? '\nปีล่าสุดเทียบช่วงเดือนเดียวกันของปีก่อน' : '');
   h += '<section class="card"><h2 class="ct">' + (all ? 'ข้อมูลรายปี' : 'ข้อมูลรายเดือน ' + y) + ' <span class="infoi" title="' + esc(tip) + '">ⓘ</span></h2><p class="cs">' + (bill !== 'all' ? 'เฉพาะ ' + BILL_LABEL[bill] + ' · ' : '') +
     '<span class="onlyC">ช่องประเภท = อัตราเคลม · </span><span style="color:#a8231d">▲</span> แย่ลง <span style="color:#1f4f8f">▼</span> ดีขึ้น เทียบปีก่อน</p>' +
     '<div class="tbox onlyA">' + tA + '</div><div class="tbox onlyC">' + tC + '</div></section>';
