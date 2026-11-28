@@ -152,6 +152,29 @@ tr.me td{background:var(--blue-l);font-weight:600}
   .hb>span:nth-child(4){display:none}
 }
 
+
+/* แถบเมนูแถวที่สอง ชิดซ้าย */
+header.top{flex-wrap:nowrap}
+header.top .brand{order:1;flex:0 0 auto}
+header.top nav.tabs{order:2;flex:1 1 auto;justify-content:center;flex-wrap:nowrap}
+header.top .src{order:3;flex:0 0 auto}
+@media (max-width:980px){
+  header.top{flex-wrap:wrap}
+  header.top .brand{flex:1 1 auto}
+  header.top .src{order:2}
+  header.top nav.tabs{order:3;flex:1 1 100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+  header.top nav.tabs a{white-space:nowrap}
+}
+/* ตัวกรองติดด้านบนเมื่อเลื่อนลง */
+.filters{position:sticky;top:0;z-index:20;background:var(--bg);margin:-22px -28px 0;padding:12px 28px;border-bottom:1px solid transparent;transition:box-shadow .15s,border-color .15s}
+.filters.stuck{border-bottom-color:var(--line);box-shadow:0 4px 14px rgba(31,79,143,.08)}
+body.pg-white .filters{background:#fff}
+@media (max-width:640px){
+  .filters{margin:-16px -16px 0;padding:10px 16px;flex-wrap:nowrap;overflow-x:auto;gap:8px 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filters .fg{flex-wrap:nowrap;flex:0 0 auto}
+  .filters .chip{white-space:nowrap}
+}
 .err:empty{display:none}
 header.top::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--red) 0 50%,var(--blue) 50% 100%)}
 
@@ -225,11 +248,11 @@ g.ybar:hover rect:first-child{fill:rgba(45,101,173,.06)}
       <div style="border-left:1px solid #e4e3df;padding-left:12px"><div class="brand-t">CLAIM DASHBOARD</div><div class="brand-s">แผนกเคลมสินค้า · นิ่มเอ็กซ์เพรส</div></div>
     </div>
     <nav class="tabs" aria-label="เมนูหลัก">
-      <a href="#overview" data-page="overview">ภาพรวม</a>
-      <a href="#claim" data-page="claim">1 · การเคลมให้ลูกค้า</a>
-      <a href="#assess" data-page="assess">2 · การประเมินความเสียหาย</a>
-      <a href="#customer" data-page="customer">3 · ลูกค้า</a>
-      <a href="#unit" data-page="unit">4 · หน่วยงานที่ทำให้เกิดเหตุ</a>
+      <a href="#overview" data-page="overview">อัตราเคลม</a>
+      <a href="#claim" data-page="claim">เคลม</a>
+      <a href="#assess" data-page="assess">เคลียร์</a>
+      <a href="#customer" data-page="customer">ลูกค้า</a>
+      <a href="#unit" data-page="unit">DC</a>
     </nav>
     <div class="src"><span id="srcInfo"></span><button id="reload" type="button">โหลดใหม่</button></div>
   </header>
@@ -477,7 +500,8 @@ function niceTicks(max) { var n = max / Math.pow(10, Math.floor(Math.log10(max))
 // series: [{name, color, data:[12 ค่า หรือ null]}]
 function lineChart(series, opt) {
   opt = opt || {};
-  var W = opt.W || 640, H = opt.H || 240, L = 52, R = opt.R || 40, T = 16, B = 30;
+  var nrw = window.innerWidth < 700;
+  var W = nrw ? 400 : (opt.W || 640), H = nrw ? 280 : (opt.H || 240), L = nrw ? 44 : 52, R = opt.R || 40, T = 16, B = 30;
   var all = [];
   series.forEach(function (s) { s.data.forEach(function (v) { if (v != null) all.push(v); }); });
   var max = opt.max || niceMax(Math.max.apply(null, all.concat([0])) * 1.05);
@@ -769,7 +793,7 @@ function creditSection(base, f) {
         '<td class="num">' + fmt(x.n) + '</td><td class="num">' + fmt(x.v) + '</td><td class="num">' + fmt(x.bills) + '</td><td class="num">' + fmt(x.baht) + '</td>' +
         '<td class="num" style="font-weight:600' + (hi ? ';color:#a8231d' : '') + '">' + (x.rate == null ? '—' : x.rate.toFixed(2) + '%') + '</td><td class="num">' + (x.per == null ? '—' : x.per.toFixed(2)) + '</td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty">ไม่มีข้อมูล</td></tr>') +
-    '</tbody></table></div><p class="note">แสดงเฉพาะลูกค้าที่มีบิลตั้งแต่ ' + fmt(CREDIT_MIN_BILLS) + ' บิลในช่วงที่เลือก (ลูกค้ารายเล็กมากอัตราจะแกว่งแรง) · ตัวเลขสีแดง = อัตราเคลมสูงกว่าค่าเฉลี่ยลูกค้าเครดิตเกิน 2 เท่า · กดชื่อเพื่อดูรายละเอียดในเมนู 3</p>';
+    '</tbody></table></div><p class="note">แสดงเฉพาะลูกค้าที่มีบิลตั้งแต่ ' + fmt(CREDIT_MIN_BILLS) + ' บิลในช่วงที่เลือก (ลูกค้ารายเล็กมากอัตราจะแกว่งแรง) · ตัวเลขสีแดง = อัตราเคลมสูงกว่าค่าเฉลี่ยลูกค้าเครดิตเกิน 2 เท่า · กดชื่อเพื่อดูรายละเอียดในเมนูลูกค้า</p>';
   if (unmatched.length) {
     var um = groupBy(unmatched, function (r) { return r.sender; }).sort(byN).slice(0, 15);
     h += '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:#1f4f8f">ดูชื่อผู้ส่งในบิลเครดิตที่ไม่พบในแผ่น "ลูกค้าเครดิต" (' + fmt(unmatched.length) + ' เคส)</summary><div class="tbox" style="margin-top:8px"><table><tbody>' +
@@ -887,7 +911,7 @@ function renderAssess() {
       var p = g.v ? Math.min(100, g.ch / g.v * 100) : 0;
       return '<tr class="clickrow" data-drill-field="region" data-val="' + esc(g.key) + '" title="กดเพื่อดูรายการบิล"><td>' + esc(g.key) + '</td><td class="num">' + fmt(g.n) + '</td><td class="num">' + fmt(g.v) + '</td><td class="num">' + fmt(g.comp) + '</td><td class="num">' + fmt(g.ch) + '</td><td><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:8px;background:#efeee9;border-radius:0 4px 4px 0"><div style="height:8px;width:' + p + '%;background:' + C.orange + ';border-radius:0 4px 4px 0"></div></div><span class="num" style="width:40px">' + pct(g.ch, g.v, 0) + '</span></div></td></tr>';
     }).join('') + '</tbody></table></div></div>' +
-    '<div class="card"><h2 class="ct">Top 10 หน่วยงาน / DC ที่ทำให้เกิดเหตุ</h2><p class="cs">กดชื่อเพื่อดูรายละเอียดในเมนู 4</p><div class="tbox"><table><thead><tr><th>หน่วยงาน</th><th style="text-align:right">เคส</th><th style="text-align:right">มูลค่า (บาท)</th><th style="text-align:right">เรียกเก็บ</th><th style="text-align:right">%</th></tr></thead><tbody>' +
+    '<div class="card"><h2 class="ct">Top 10 หน่วยงาน / DC ที่ทำให้เกิดเหตุ</h2><p class="cs">กดชื่อเพื่อดูรายละเอียดในเมนู DC</p><div class="tbox"><table><thead><tr><th>หน่วยงาน</th><th style="text-align:right">เคส</th><th style="text-align:right">มูลค่า (บาท)</th><th style="text-align:right">เรียกเก็บ</th><th style="text-align:right">%</th></tr></thead><tbody>' +
     dcs.map(function (g) { return '<tr><td><button class="linkish" data-go="unit" data-val="' + esc(g.key) + '">' + esc(g.key) + '</button></td><td class="num">' + fmt(g.n) + '</td><td class="num">' + fmt(g.v) + '</td><td class="num">' + fmt(g.ch) + '</td><td class="num">' + pct(g.ch, g.v, 0) + '</td></tr>'; }).join('') +
     '</tbody></table></div></div></section>';
 
@@ -1144,7 +1168,7 @@ function renderOverview() {
       var rv = row.d[row.d.length - 1].rev;
       return '<tr class="' + row.cls + '"><td class="rowlbl"' + row.attrs + '>' + row.lbl + '</td><td class="num revcol">' + (rv ? fmt(rv) : '<span class="mut">—</span>') + '</td>' + row.d.map(function (x) {
         var at = dt(row, x);
-        return '<td class="num' + gcls(x.g, true) + '"' + at + '>' + fmt(x.n) + '</td><td class="num' + gcls(x.g) + '"' + at + '>' + fmt(x.c) + '</td><td class="num rt' + gcls(x.g) + '"' + at + '>' + rateHtml(x) + '</td>';
+        return '<td class="num' + gcls(x.g, true) + '"' + at + '>' + fmt(x.n) + '</td><td class="num' + gcls(x.g) + '">' + fmt(x.c) + '</td><td class="num rt' + gcls(x.g) + '">' + rateHtml(x) + '</td>';
       }).join('') + (function () { var t = row.d[row.d.length - 1]; return '<td class="num gsep stcol"' + (t.no ? D(t.noR, row.ttl + ' · ไม่เคลม (A89)') : '') + '>' + fmt(t.no) + '</td><td class="num stcol"' + (t.wait ? D(t.waitR, row.ttl + ' · รอพิจารณา') : '') + '>' + (t.wait ? fmt(t.wait) : '<span class="mut">–</span>') + '</td>'; })() + '</tr>';
     }).join('') + '</tbody></table>';
   // แบบ ค (มือถือ)
@@ -1152,12 +1176,12 @@ function renderOverview() {
     COLS.map(function (g) { return '<th class="num' + gcls(g) + '">' + dotH(g) + COLNAME(g) + '</th>'; }).join('') + '<th class="num">เคลมได้ (เคส)</th><th class="num">มูลค่ารวม</th><th class="num">ยอดขาย</th></tr></thead><tbody>' +
     list.map(function (row) {
       var t = row.d[row.d.length - 1];
-      return '<tr class="' + row.cls + '"><td class="rowlbl"' + row.attrs + '>' + row.lbl + '</td>' + row.d.map(function (x) { return '<td class="num rt' + gcls(x.g) + '"' + dt(row, x) + '>' + rateHtml(x) + '</td>'; }).join('') +
-        '<td class="num">' + fmt(t.n) + '</td><td class="num">' + mil(t.c) + ' ล.</td><td class="num">' + (t.rev ? mil(t.rev) + ' ล.' : '—') + '</td></tr>';
+      return '<tr class="' + row.cls + '"><td class="rowlbl"' + row.attrs + '>' + row.lbl + '</td>' + row.d.map(function (x) { return '<td class="num rt' + gcls(x.g) + '">' + rateHtml(x) + '</td>'; }).join('') +
+        '<td class="num"' + dt(row, t) + '>' + fmt(t.n) + '</td><td class="num">' + mil(t.c) + ' ล.</td><td class="num">' + (t.rev ? mil(t.rev) + ' ล.' : '—') + '</td></tr>';
     }).join('') + '</tbody></table>';
   var tip = 'ยอดขาย = รายได้จากแผ่น "รายได้"' + (bill !== 'all' ? ' (เฉพาะ ' + (bill === 'Normal' ? 'AB' : 'CC') + ')' : ' (AB + CC)') + '\nอัตรา = มูลค่ายืนยัน ÷ ยอดขาย\nสูญหาย = สินค้าสูญหาย + สูญหายบางส่วน + สูญหายทั้งหมด\nเคลมได้ = สถานะเคลม A03 อยู่ระหว่างโอนเงิน + A04 โอนเงิน (ไม่นับ A00 รอพิจารณา, A89 ปิดจบไม่เคลม และ CC ยกเลิก)\nรวม = เสียหาย + สูญหาย (ไม่นับอุบัติเหตุ)\nไม่เคลม = A89 ปิดจบเคสเคลม · รอพิจารณา = A00 และสถานะอื่นที่ยังไม่จบ (นับเฉพาะเสียหาย + สูญหาย)\n▲ แดง = อัตราเคลมสูงขึ้นจากปีก่อน (แย่ลง) · ▼ น้ำเงิน = ลดลง (ดีขึ้น)' + (all ? '\nปีล่าสุดเทียบช่วงเดือนเดียวกันของปีก่อน' : '');
   h += '<section class="card"><h2 class="ct">' + (all ? 'ข้อมูลรายปี' : 'ข้อมูลรายเดือน ' + y) + ' <span class="infoi" title="' + esc(tip) + '">ⓘ</span></h2><p class="cs">' + (bill !== 'all' ? 'เฉพาะ ' + BILL_LABEL[bill] + ' · ' : '') +
-    '<span class="onlyA">เคลมได้ = จำนวนเคส · มูลค่าและยอดขายเป็นบาท · </span><span class="onlyC">ช่องประเภท = อัตราเคลม · </span>กดตัวเลขเพื่อดูรายการบิล · กด' + (all ? 'ปี' : 'เดือน') + 'เพื่อเลือกทั้งหน้า · <span style="color:#a8231d">▲</span> แย่ลง <span style="color:#1f4f8f">▼</span> ดีขึ้น เทียบปีก่อน</p>' +
+    '<span class="onlyA">เคลมได้ = จำนวนเคส · มูลค่าและยอดขายเป็นบาท · </span><span class="onlyC">ช่องประเภท = อัตราเคลม · </span>กดจำนวนเคสเพื่อดูรายการบิล · กด' + (all ? 'ปี' : 'เดือน') + 'เพื่อเลือกทั้งหน้า · <span style="color:#a8231d">▲</span> แย่ลง <span style="color:#1f4f8f">▼</span> ดีขึ้น เทียบปีก่อน</p>' +
     '<div class="tbox onlyA">' + tA + '</div><div class="tbox onlyC">' + tC + '</div></section>';
 
   // ===== ตารางผลพิจารณาเคลม (ตามเงื่อนไข / ลูกค้าซื้อประกัน / เกินเงื่อนไข) =====
@@ -1191,19 +1215,19 @@ function renderOverview() {
     dPer.map(function (p) {
       return '<tr class="' + (p.cls || '') + '"><td class="rowlbl"' + p.attrs + '>' + p.lbl + '</td>' + p.d.map(function (x) {
         var at = x.n ? D(x.rows, p.ttl + ' · ' + x.name) : '';
-        return '<td class="num gsep"' + at + '>' + fmt(x.n) + '</td><td class="num"' + at + '>' + fmt(x.c) + '</td><td class="num rt"' + at + '>' + pc(x.c, p.totC) + '</td>';
+        return '<td class="num gsep"' + at + '>' + fmt(x.n) + '</td><td class="num">' + fmt(x.c) + '</td><td class="num rt">' + pc(x.c, p.totC) + '</td>';
       }).join('') +
         (hasOther ? '<td class="num gsep stcol"' + (p.other.length ? D(p.other, p.ttl + ' · ผลพิจารณาอื่น ๆ') : '') + '>' + (p.other.length ? fmt(p.other.length) : '<span class="mut">–</span>') + '</td>' : '') +
-        '<td class="num gsep totcol"' + D(p.tot, p.ttl + ' · เคลมได้ทั้งหมด') + '>' + fmt(p.tot.length) + '</td><td class="num totcol"' + D(p.tot, p.ttl + ' · เคลมได้ทั้งหมด') + '>' + fmt(p.totC) + '</td></tr>';
+        '<td class="num gsep totcol"' + D(p.tot, p.ttl + ' · เคลมได้ทั้งหมด') + '>' + fmt(p.tot.length) + '</td><td class="num totcol">' + fmt(p.totC) + '</td></tr>';
     }).join('') + '</tbody></table>';
   var dC = '<table class="tblC"><thead><tr><th>' + rowLbl + '</th>' + DECS.map(function (d) { return '<th class="num">' + d[1] + '</th>'; }).join('') + '<th class="num">มูลค่ารวม</th></tr></thead><tbody>' +
     dPer.map(function (p) {
-      return '<tr class="' + (p.cls || '') + '"><td class="rowlbl"' + p.attrs + '>' + p.lbl + '</td>' + p.d.map(function (x) { return '<td class="num rt"' + (x.n ? D(x.rows, p.ttl + ' · ' + x.name) : '') + '>' + pc(x.c, p.totC) + '</td>'; }).join('') +
+      return '<tr class="' + (p.cls || '') + '"><td class="rowlbl"' + p.attrs + '>' + p.lbl + '</td>' + p.d.map(function (x) { return '<td class="num rt">' + pc(x.c, p.totC) + '</td>'; }).join('') +
         '<td class="num">' + mil(p.totC) + ' ล.</td></tr>';
     }).join('') + '</tbody></table>';
-  var dtip = 'นับเฉพาะเคสที่เคลมได้ (A03/A04) ไม่รวมอุบัติเหตุ และ CC ยกเลิก\nสัดส่วน = มูลค่าของผลพิจารณานั้น ÷ มูลค่ารวมของเดือน\nลูกค้าซื้อประกัน = เคสที่ลูกค้าทำประกันสินค้าไว้\nเกินเงื่อนไข = บริษัทจ่ายเกินเงื่อนไขปกติ (ดูการหาผู้รับผิดชอบได้ที่เมนู 2)';
+  var dtip = 'นับเฉพาะเคสที่เคลมได้ (A03/A04) ไม่รวมอุบัติเหตุ และ CC ยกเลิก\nสัดส่วน = มูลค่าของผลพิจารณานั้น ÷ มูลค่ารวมของเดือน\nลูกค้าซื้อประกัน = เคสที่ลูกค้าทำประกันสินค้าไว้\nเกินเงื่อนไข = บริษัทจ่ายเกินเงื่อนไขปกติ (ดูการหาผู้รับผิดชอบได้ที่เมนูเคลียร์)';
   h += '<section class="card"><h2 class="ct">ผลพิจารณาเคลม' + (all ? 'รายปี' : 'รายเดือน ' + y) + ' <span class="infoi" title="' + esc(dtip) + '">ⓘ</span></h2><p class="cs">' + (bill !== 'all' ? 'เฉพาะ ' + BILL_LABEL[bill] + ' · ' : '') +
-    '<span class="onlyA">มูลค่าเป็นบาท · สัดส่วน = % ของมูลค่ารวม · </span><span class="onlyC">ตัวเลข = % ของมูลค่ารวม · </span>กดตัวเลขเพื่อดูรายการบิล</p>' +
+    '<span class="onlyA">มูลค่าเป็นบาท · สัดส่วน = % ของมูลค่ารวม · กดจำนวนเคสเพื่อดูรายการบิล · </span><span class="onlyC">ตัวเลข = % ของมูลค่ารวม · </span>กด' + (all ? 'ปี' : 'เดือน') + 'เพื่อเลือกทั้งหน้า</p>' +
     '<div class="tbox onlyA">' + dA + '</div><div class="tbox onlyC">' + dC + '</div></section>';
 
   // ===== สรุปเป็นประโยค + ช่วงข้อมูล =====
@@ -1547,7 +1571,8 @@ function render() {
   var html = p === 'assess' ? renderAssess() : p === 'customer' ? renderCustomer() : p === 'unit' ? renderUnit() : p === 'claim' ? renderClaim() : renderOverview();
   $('view').innerHTML = html;
   document.body.classList.toggle('pg-white', p === 'overview');
-  $('srcInfo').textContent = 'ข้อมูลถึง ' + thaiDate(S.maxDate) + ' · อัปเดตเมื่อ ' + S.updated;
+  $('srcInfo').textContent = 'อัปเดตเมื่อ ' + S.updated;
+  $('srcInfo').title = 'ข้อมูลเคลมถึง ' + thaiDate(S.maxDate);
 }
 
 function route() {
@@ -1618,6 +1643,10 @@ document.addEventListener('click', function (e) {
   if (act === 'csvUnit') { var su = S.unit; downloadCSV(S.rows.filter(function (r) { return r.unit === su.unit && (su.year === 'all' || r.y === +su.year) && (su.section === 'all' || r.section === su.section); }), 'claim_unit_' + su.unit); return; }
 });
 
+window.addEventListener('scroll', function () {
+  var f = document.querySelector('#view .filters');
+  if (f) f.classList.toggle('stuck', f.getBoundingClientRect().top <= 0.5 && window.scrollY > 10);
+}, { passive: true });
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (t.tagName === 'SELECT' && t.dataset.set) { setVal(t.dataset.set, t.value); return; }
