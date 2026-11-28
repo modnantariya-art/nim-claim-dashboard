@@ -175,6 +175,14 @@ body.pg-white .filters{background:#fff}
   .filters .fg{flex-wrap:nowrap;flex:0 0 auto}
   .filters .chip{white-space:nowrap}
 }
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1f2b3d;color:#fff;font-size:14px;padding:10px 18px;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:all .2s;z-index:100;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* ตัวกรองแถวเดียว */
+.filters.one{flex-wrap:nowrap;gap:8px 18px;overflow-x:auto;scrollbar-width:none}
+.filters.one::-webkit-scrollbar{display:none}
+.filters.one .fg{flex-wrap:nowrap;flex:0 0 auto;gap:4px}
+.filters.one .chip{min-height:34px;padding:0 12px;white-space:nowrap}
+.filters.one select{min-height:36px}
 .err:empty{display:none}
 header.top::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--red) 0 50%,var(--blue) 50% 100%)}
 
@@ -495,7 +503,7 @@ function niceMax(v) {
   return s * p;
 }
 // จำนวนช่องแกนให้ได้ตัวเลขลงตัว (เช่น 1.5 → 0.5 / 1.0 / 1.5)
-function niceTicks(max) { var n = max / Math.pow(10, Math.floor(Math.log10(max))); n = Math.round(n * 100) / 100; return n === 1.5 || n === 3 ? 3 : 4; }
+function niceTicks(max) { var n = max / Math.pow(10, Math.floor(Math.log10(max))); n = Math.round(n * 100) / 100; return n === 1.5 || n === 3 || n === 6 ? 3 : n === 2.5 || n === 5 || n === 10 ? 5 : 4; }
 
 // series: [{name, color, data:[12 ค่า หรือ null]}]
 function lineChart(series, opt) {
@@ -701,6 +709,11 @@ function downloadCSV(rows, name) {
 function yearChips(group, current, years) {
   return chips(group, [['all', 'ทั้งหมด']].concat((years || S.years).map(function (y) { return [y, String(y)]; })), current);
 }
+// ตัวเลือกปีแบบ dropdown (ทุกปี + ปีล่าสุดอยู่บน)
+function yearSelect(group, current) {
+  return '<label class="fg"><span class="fl">ปี</span><select data-set="' + group + '"><option value="all"' + (current === 'all' ? ' selected' : '') + '>ทุกปี</option>' +
+    S.years.slice().reverse().map(function (y) { return '<option value="' + y + '"' + (String(y) === String(current) ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>';
+}
 function periodText(year) { return year === 'all' ? 'ทุกปี' : 'ปี ' + year; }
 
 // ============ เมนู 1 · การเคลมให้ลูกค้า ============
@@ -811,9 +824,9 @@ function renderClaim() {
   var n = rows.length, req = sum(rows, 'req'), conf = sum(rows, 'conf');
   var claimed = rows.filter(DRILL.claimed.f), noClaim = rows.filter(DRILL.noClaim.f), pendClaim = rows.filter(DRILL.pendClaim.f), over = rows.filter(DRILL.over.f);
 
-  var h = '<section class="filters" aria-label="ตัวกรอง">' +
-    '<div class="fg"><span class="fl">ปี</span>' + yearChips('claim.year', f.year) + '</div>' + monthSelect('claim.month', f) +
-    '<div class="fg"><span class="fl">ประเภทบิล</span>' + chips('claim.bill', [['all', 'ทั้งหมด'], ['Normal', 'AB (Normal)'], ['Cold Chain', 'CC (Cold Chain)']], f.bill) + '</div>' +
+  var h = '<section class="filters one" aria-label="ตัวกรอง">' +
+    yearSelect('claim.year', f.year) + monthSelect('claim.month', f) +
+    '<div class="fg"><span class="fl">ประเภทบิล</span>' + chips('claim.bill', [['all', 'ทั้งหมด'], ['Normal', 'AB'], ['Cold Chain', 'CC']], f.bill) + '</div>' +
     '<div class="fg"><span class="fl">ลูกค้า</span>' + chips('claim.cust', [['all', 'ทั้งหมด'], 'เงินสด', 'เครดิต'], f.cust) + '</div>' +
     '<div class="fg"><span class="fl">ประเภทเคลม</span>' + chips('claim.damage', [['all', 'ทั้งหมด']].concat(DMG_GROUPS), f.damage) + '</div></section>';
 
@@ -881,7 +894,7 @@ function renderAssess() {
   var overAll = S.rows.filter(function (r) { return (f.region === 'all' || r.region === f.region) && r.dec === '03'; }).filter(inPeriod(f));
   var regions = groupBy(S.rows.filter(function (r) { return r.region; }), function (r) { return r.region; }).sort(function (a, b) { return a.key < b.key ? -1 : 1; });
 
-  var h = '<section class="filters"><div class="fg"><span class="fl">ปี</span>' + yearChips('assess.year', f.year) + '</div>' + monthSelect('assess.month', f) +
+  var h = '<section class="filters one">' + yearSelect('assess.year', f.year) + monthSelect('assess.month', f) +
     '<div class="fg"><span class="fl">ขอบเขต</span>' + chips('assess.scope', [['all', 'ทุกเคสที่ประเมิน'], ['03', 'เฉพาะเคลมเกินเงื่อนไข']], f.scope) + '</div>' +
     '<label class="fg"><span class="fl">ภาค</span><select data-set="assess.region"><option value="all">ทั้งหมด</option>' + regions.map(function (g) { return '<option' + (g.key === f.region ? ' selected' : '') + '>' + esc(g.key) + '</option>'; }).join('') + '</select></label></section>';
 
@@ -1106,11 +1119,11 @@ function renderOverview() {
       // แยกเป็นกราฟละประเภท ซ้าย–ขวา · ใช้สเกลเดียวกัน
       var allv = []; series.forEach(function (s) { s.data.forEach(function (v) { if (v != null) allv.push(v); }); });
       var cmax = niceMax(Math.max.apply(null, allv.concat([0])) * 1.05);
-      h += '<div class="legend">' + lineLeg + '<span class="mut">· สองกราฟใช้สเกลเดียวกัน</span></div><div class="splitc">' +
+      h += '<div class="legend">' + lineLeg + '<span class="mut">· แต่ละกราฟใช้สเกลของตัวเอง ดูตัวเลขที่แกนก่อนเทียบกัน</span></div><div class="splitc">' +
         parts.map(function (p) {
           var ss = series.filter(function (s) { return s.color === p.color; }).map(function (s) { return { name: s.name.replace(p.name + ' ', ''), color: s.color, dash: s.dash, data: s.data }; });
           return '<div class="splitbox"><div class="splitt"><i style="background:' + p.color + '"></i>' + (p.name === 'AB' ? 'AB (Normal)' : p.name === 'CC' ? 'CC (Cold Chain)' : p.name) + '</div>' +
-            (ss.length ? lineChart(ss, lcOpt({ max: cmax, W: 520, H: 260, R: 34 })) : '<div class="empty">ไม่มีข้อมูล</div>') + '</div>';
+            (ss.length ? lineChart(ss, lcOpt({ W: 520, H: 260, R: 34 })) : '<div class="empty">ไม่มีข้อมูล</div>') + '</div>';
         }).join('') + '</div>';
     }
   }
@@ -1571,8 +1584,8 @@ function render() {
   var html = p === 'assess' ? renderAssess() : p === 'customer' ? renderCustomer() : p === 'unit' ? renderUnit() : p === 'claim' ? renderClaim() : renderOverview();
   $('view').innerHTML = html;
   document.body.classList.toggle('pg-white', p === 'overview');
-  $('srcInfo').textContent = 'อัปเดตเมื่อ ' + S.updated;
-  $('srcInfo').title = 'ข้อมูลเคลมถึง ' + thaiDate(S.maxDate);
+  $('srcInfo').textContent = 'ข้อมูล ณ ' + updatedTh(S.updated);
+  $('srcInfo').title = 'เวลาที่เตรียมข้อมูลจาก Google Sheet ครั้งล่าสุด (เปลี่ยนเมื่อมีการแก้ไข Sheet) · ข้อมูลเคลมถึง ' + thaiDate(S.maxDate);
 }
 
 function route() {
@@ -1697,6 +1710,10 @@ function fetchData(password) {
       store('nimClaimPw', password);
       show('app');
       route();
+      if (S._prevUpdated !== undefined) {
+        toast(S._prevUpdated === S.updated ? 'โหลดแล้ว · ข้อมูลยังเป็นชุดล่าสุด (ไม่มีการแก้ไข Sheet ใหม่)' : 'โหลดแล้ว · มีข้อมูลใหม่ ' + updatedTh(S.updated));
+        delete S._prevUpdated;
+      }
     })
     .catch(function (err) {
       store('nimClaimPw', null);
@@ -1708,7 +1725,20 @@ function fetchData(password) {
 }
 
 $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); $('loginErr').textContent = ''; fetchData($('pw').value); });
-$('reload').addEventListener('click', function () { var pw = load('nimClaimPw'); if (pw) fetchData(pw); else show('login'); });
+$('reload').addEventListener('click', function () { var pw = load('nimClaimPw'); if (pw) { S._prevUpdated = S.updated; fetchData(pw); } else show('login'); });
+// วันเวลาที่เตรียมข้อมูล "2026-11-28 12:11" → "28 พ.ย. 2569 12:11 น."
+function updatedTh(u) {
+  var m = String(u || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}:\d{2}))?/);
+  if (!m) return u || '—';
+  var y = +m[1]; if (y < 2400) y += 543;
+  return (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + y + (m[4] ? ' ' + m[4] + ' น.' : '');
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 4000);
+}
 window.addEventListener('hashchange', function () { if (S.rows.length) route(); });
 (function init() { var pw = load('nimClaimPw'); if (pw) fetchData(pw); })();
 
